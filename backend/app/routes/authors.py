@@ -155,7 +155,7 @@ def longest_active(limit: int = Query(50, ge=1, le=100)):
         SELECT pa.author_id, MIN(p.year) as first_year, MAX(p.year) as last_year
         FROM publication_authors pa
         JOIN publications p USING(publication_id)
-        WHERE p.year IS NOT NULL AND p.year >= 1900 AND p.year <= 2026
+        WHERE p.year IS NOT NULL AND p.year >= 1900
         GROUP BY pa.author_id
         HAVING COUNT(*) >= 20
     )

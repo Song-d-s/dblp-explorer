@@ -585,5 +585,27 @@ class IntelligenceAPI(TestCase):
         self.assertEqual(self.client.get('/api/publications/search?start_year=1799').status_code, 422)
         self.assertEqual(self.client.get('/api/publications/search?end_year=2101').status_code, 422)
 
+    def test_papers_from_2027_in_career_and_timelines(self):
+        with duckdb.connect(str(self.path)) as db:
+            db.execute("INSERT INTO publications VALUES (10, 2027, 1, 'article', 'Future Paper in 2027', 'conf/test/p10')")
+            db.execute("INSERT INTO publication_authors VALUES (10, 1)")
+        clear_cache()
+        try:
+            profile = self.get('/api/authors/1')
+            career = self.get('/api/authors/1/career')
+            self.assertEqual(profile['last_publication_year'], 2027)
+            self.assertEqual(career['latest_year'], 2027)
+            self.assertEqual(profile['career_intelligence']['latest_year'], 2027)
+            self.assertIn('to 2027.', career['narrative'])
+            self.assertEqual(self.client.get('/api/venues/heatmap?end_year=2027').status_code, 200)
+            self.assertEqual(self.client.get('/api/topics/timeline?end_year=2027').status_code, 200)
+            self.assertEqual(self.client.get('/api/venues/heatmap?end_year=2101').status_code, 422)
+            self.assertEqual(self.client.get('/api/topics/timeline?end_year=2101').status_code, 422)
+        finally:
+            with duckdb.connect(str(self.path)) as db:
+                db.execute("DELETE FROM publication_authors WHERE publication_id = 10")
+                db.execute("DELETE FROM publications WHERE publication_id = 10")
+            clear_cache()
+
 if __name__ == '__main__':
     main()

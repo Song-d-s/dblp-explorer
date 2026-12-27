@@ -23,7 +23,7 @@ def compute_career_intelligence(author_id: int) -> dict[str, Any] | None:
         SELECT p.publication_id, p.year
         FROM publication_authors pa
         JOIN publications p USING(publication_id)
-        WHERE pa.author_id = ? AND p.year IS NOT NULL AND p.year >= 1950 AND p.year <= 2026
+        WHERE pa.author_id = ? AND p.year IS NOT NULL AND p.year >= 1950
     ),
     coauthors AS (
         SELECT ap.publication_id, ap.year, COUNT(pa2.author_id) - 1 as coauthor_count

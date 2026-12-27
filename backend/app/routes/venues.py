@@ -44,7 +44,7 @@ def trends(venues: str | None = Query(None, max_length=1500), limit: int = Query
 
 @router.get('/heatmap', response_model=list[VenueHeatmapPoint])
 def heatmap(venues: str | None = Query(None, max_length=1500), limit: int = Query(12, ge=1, le=20),
-            start_year: int = Query(2005, ge=1950, le=2026), end_year: int = Query(2025, ge=1950, le=2026)):
+            start_year: int = Query(2005, ge=1950, le=2100), end_year: int = Query(2025, ge=1950, le=2100)):
     if start_year > end_year:
         raise HTTPException(422, 'Start year must not exceed end year')
     selected = list(dict.fromkeys(s.strip() for s in (venues or '').split(',') if s.strip()))

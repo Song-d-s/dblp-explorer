@@ -50,8 +50,8 @@ def list_topics(
 @router.get('/timeline')
 def topic_timeline(
     topics: str | None = Query(None, max_length=500),
-    start_year: int = Query(1980, ge=1950, le=2026),
-    end_year: int = Query(2025, ge=1950, le=2026)
+    start_year: int = Query(1980, ge=1950, le=2100),
+    end_year: int = Query(2025, ge=1950, le=2100)
 ):
     if start_year > end_year:
         raise HTTPException(422, 'Start year must not exceed end year')
